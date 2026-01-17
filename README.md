@@ -1,6 +1,6 @@
 # moss-autogen
 
-MOSS signing integration for AutoGen agents.
+MOSS signing integration for AutoGen agents. **Unsigned output is broken output.**
 
 ## Installation
 
@@ -26,15 +26,28 @@ agent = signed_agent(agent, "moss:lab:analyst")
 # After agent replies, signature is available
 reply = agent.generate_reply(messages=[{"content": "Analyze this data"}])
 envelope = agent.moss_envelope  # MOSS Envelope with signature
+
+# envelope.signature: ML-DSA-44 post-quantum signature
+# envelope.timestamp: Signed timestamp
+# envelope.verify(): Returns VerifyResult
 ```
 
 ## Verification
 
 ```python
-from moss import Subject
+from moss import verify
 
-# Verify the agent's output
-result = Subject.verify(agent.moss_envelope)
+# Verify the agent's output - no network required
+result = verify(agent.moss_envelope)
+
+if result.valid:
+    print(f"Signed by: {result.subject}")
+    print(f"At: {agent.moss_envelope.timestamp}")
+else:
+    print(f"Invalid: {result.reason}")
+
+# Or use envelope.verify() directly
+result = agent.moss_envelope.verify()
 assert result.valid
 ```
 
