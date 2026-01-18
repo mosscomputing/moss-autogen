@@ -2,6 +2,8 @@
 
 MOSS signing integration for AutoGen agents. **Unsigned output is broken output.**
 
+[![PyPI](https://img.shields.io/pypi/v/moss-autogen)](https://pypi.org/project/moss-autogen/)
+
 ## Installation
 
 ```bash
@@ -51,6 +53,19 @@ result = agent.moss_envelope.verify()
 assert result.valid
 ```
 
+## Execution Record
+
+Each signed output produces a verifiable execution record:
+
+```
+agent_id:      moss:lab:analyst
+timestamp:     2026-01-18T12:34:56Z
+sequence:      1
+payload_hash:  SHA-256:abc123...
+signature:     ML-DSA-44:xyz789...
+status:        VERIFIED
+```
+
 ## Multi-Agent Scenarios
 
 ```python
@@ -70,3 +85,19 @@ analyst = signed_agent(
 # Each agent's replies are independently signed
 # Check assistant.moss_envelope or analyst.moss_envelope after interactions
 ```
+
+## Evidence Retention
+
+Free tier provides runtime enforcement only. Production environments require retained, verifiable execution records.
+
+See [mosscomputing.com](https://mosscomputing.com) for evidence continuity options.
+
+## Links
+
+- [moss-sdk](https://pypi.org/project/moss-sdk/) - Core MOSS SDK
+- [mosscomputing.com](https://mosscomputing.com) - Project site
+- [app.mosscomputing.com](https://app.mosscomputing.com) - Dashboard
+
+## License
+
+MIT
