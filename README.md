@@ -1,6 +1,6 @@
 # moss-autogen
 
-MOSS signing integration for AutoGen agents. **Unsigned output is broken output.**
+MOSS signing integration for AutoGen. **Unsigned output is broken output.**
 
 [![PyPI](https://img.shields.io/pypi/v/moss-autogen)](https://pypi.org/project/moss-autogen/)
 
@@ -10,93 +10,104 @@ MOSS signing integration for AutoGen agents. **Unsigned output is broken output.
 pip install moss-autogen
 ```
 
-## Usage
+## Quick Start: Explicit Signing (Recommended)
+
+Sign messages, function results, and conversations:
 
 ```python
 from autogen import AssistantAgent
-from moss_autogen import signed_agent
+from moss_autogen import sign_message, sign_function_result, sign_conversation
 
-# Create your AutoGen agent
-agent = AssistantAgent(
-    name="analyst",
-    llm_config={"model": "gpt-4"}
+# Create your agent
+agent = AssistantAgent(name="analyst", llm_config={"model": "gpt-4"})
+
+# Get a reply and sign it
+reply = agent.generate_reply(messages=[{"content": "Analyze this"}])
+result = sign_message(reply, agent_id="analyst")
+print(f"Signed: {result.signature[:20]}...")
+
+# Sign function/tool results
+func_result = execute_tool(args)
+result = sign_function_result(func_result, agent_id="analyst", function="execute_tool")
+
+# Sign entire conversation
+result = sign_conversation(chat_history, agent_id="chat-session")
+```
+
+## Enterprise Mode
+
+Set `MOSS_API_KEY` for automatic policy evaluation:
+
+```python
+import os
+os.environ["MOSS_API_KEY"] = "your-api-key"
+
+from moss_autogen import sign_message, enterprise_enabled
+
+print(f"Enterprise: {enterprise_enabled()}")  # True
+
+result = sign_message(
+    {"role": "assistant", "content": "Transfer approved"},
+    agent_id="finance-agent",
+    context={"user_id": "u123", "action": "transfer"}
 )
 
-# Wrap with MOSS signing
-agent = signed_agent(agent, "moss:lab:analyst")
-
-# After agent replies, signature is available
-reply = agent.generate_reply(messages=[{"content": "Analyze this data"}])
-envelope = agent.moss_envelope  # MOSS Envelope with signature
-
-# envelope.signature: ML-DSA-44 post-quantum signature
-# envelope.timestamp: Signed timestamp
-# envelope.verify(): Returns VerifyResult
+if result.blocked:
+    print(f"Blocked by policy: {result.policy.reason}")
 ```
 
 ## Verification
 
 ```python
-from moss import verify
+from moss_autogen import verify_envelope
 
-# Verify the agent's output - no network required
-result = verify(agent.moss_envelope)
-
-if result.valid:
-    print(f"Signed by: {result.subject}")
-    print(f"At: {agent.moss_envelope.timestamp}")
-else:
-    print(f"Invalid: {result.reason}")
-
-# Or use envelope.verify() directly
-result = agent.moss_envelope.verify()
-assert result.valid
+verify_result = verify_envelope(result.envelope)
+if verify_result.valid:
+    print(f"Signed by: {verify_result.subject}")
 ```
 
-## Execution Record
+## All Functions
 
-Each signed output produces a verifiable execution record:
+| Function | Description |
+|----------|-------------|
+| `sign_message()` | Sign a message |
+| `sign_message_async()` | Async version |
+| `sign_function_result()` | Sign tool/function result |
+| `sign_function_result_async()` | Async version |
+| `sign_conversation()` | Sign full conversation |
+| `sign_conversation_async()` | Async version |
+| `sign_reply()` | Sign generate_reply output |
+| `sign_reply_async()` | Async version |
+| `verify_envelope()` | Verify a signed envelope |
 
-```
-agent_id:      moss:lab:analyst
-timestamp:     2026-01-18T12:34:56Z
-sequence:      1
-payload_hash:  SHA-256:abc123...
-signature:     ML-DSA-44:xyz789...
-status:        VERIFIED
-```
+## Legacy API
 
-## Multi-Agent Scenarios
+The old wrapper API is still available:
 
 ```python
-from autogen import AssistantAgent, UserProxyAgent
 from moss_autogen import signed_agent
 
-assistant = signed_agent(
-    AssistantAgent(name="assistant", ...),
-    "moss:team:assistant"
-)
-
-analyst = signed_agent(
+agent = signed_agent(
     AssistantAgent(name="analyst", ...),
-    "moss:team:analyst"
+    "moss:lab:analyst"
 )
-
-# Each agent's replies are independently signed
-# Check assistant.moss_envelope or analyst.moss_envelope after interactions
+# agent.moss_envelope available after each reply
 ```
 
-## Evidence Retention
+## Enterprise Features
 
-Free tier provides runtime enforcement only. Production environments require retained, verifiable execution records.
-
-See [mosscomputing.com](https://mosscomputing.com) for evidence continuity options.
+| Feature | Free | Enterprise |
+|---------|------|------------|
+| Local signing | ✓ | ✓ |
+| Offline verification | ✓ | ✓ |
+| Policy evaluation | - | ✓ |
+| Evidence retention | - | ✓ |
+| Audit exports | - | ✓ |
 
 ## Links
 
 - [moss-sdk](https://pypi.org/project/moss-sdk/) - Core MOSS SDK
 - [mosscomputing.com](https://mosscomputing.com) - Project site
-- [app.mosscomputing.com](https://app.mosscomputing.com) - Dashboard
 
 ## License
 
