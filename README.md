@@ -111,4 +111,4 @@ agent = signed_agent(
 
 ## License
 
-MIT
+Proprietary - See [LICENSE](LICENSE) for terms.
