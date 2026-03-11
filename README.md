@@ -1,6 +1,10 @@
 # moss-autogen
 
-MOSS signing integration for AutoGen. **Unsigned output is broken output.**
+MOSS integration for [Microsoft AutoGen](https://microsoft.github.io/autogen/) - cryptographic signing for multi-agent conversations.
+
+**Unsigned agent output is broken output.**
+
+All signatures use **ML-DSA-44** (NIST FIPS 204), the post-quantum cryptographic standard.
 
 [![PyPI](https://img.shields.io/pypi/v/moss-autogen)](https://pypi.org/project/moss-autogen/)
 
@@ -119,10 +123,20 @@ All new signups get a **14-day free trial** of Pro.
 | SIEM integration | - | ✓ | ✓ |
 | Compliance exports | - | ✓ | ✓ |
 
+## Why Sign AutoGen Actions?
+
+1. **Compliance** - Prove to auditors exactly what your agents did
+2. **Accountability** - Cryptographic proof of every message exchange
+3. **Multi-Agent Tracing** - Track conversations across agent teams
+4. **Policy Enforcement** - Block unauthorized actions automatically
+5. **Future-Proof** - ML-DSA-44 post-quantum signatures
+
 ## Links
 
-- [moss-sdk](https://pypi.org/project/moss-sdk/) - Core MOSS SDK
 - [mosscomputing.com](https://mosscomputing.com) - Project site
+- [app.mosscomputing.com](https://app.mosscomputing.com) - Developer Console
+- [moss-sdk](https://pypi.org/project/moss-sdk/) - Core MOSS SDK
+- [AutoGen](https://microsoft.github.io/autogen/) - Microsoft AutoGen
 
 ## License
 
